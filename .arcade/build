@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Arcade build hook: `.arcade/build <out_dir>` puts a playable copy of the game in <out_dir>.
+# No bundler here, so this just copies the files the browser loads.
+set -euo pipefail
+out="${1:?usage: .arcade/build <out_dir>}"
+cp -R index.html src assets maps story vendor "$out/"
