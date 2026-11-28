@@ -13,3 +13,12 @@ window.__game = new Phaser.Game({
   physics: { default: 'arcade', arcade: { gravity: { y: GRAVITY } } },
   scene: [Boot, Room, Brawl, Climb, Cart, Fly, Hud]
 });
+
+// A mistake in one frame must never stop the whole game: an error thrown inside a frame would end the browser's
+// animation loop and leave the picture frozen. Log it (window.__errors keeps the last few, for testing) and carry on.
+window.__errors = [];
+const step = window.__game.step;
+window.__game.step = function (time, delta) {
+  try { step.call(this, time, delta); }
+  catch (e) { console.error(e); window.__errors.push(String(e && e.stack || e)); if (window.__errors.length > 20) window.__errors.shift(); }
+};

@@ -299,7 +299,7 @@ export class Brawl extends Phaser.Scene {
             else this.claw(p, now);
           }
         }
-        if (pressed('special') && !p.entry.special && now > (p.noSpecialHint || 0)) { this.popText(p.x, p.y - p.z - 90, 'No special yet: the dojo has them'); sfx('nope'); p.noSpecialHint = now + 2500; }
+        if (pressed('special') && !p.entry.special) { if (now > (p.noSpecialHint || 0)) { this.popText(p.x, p.y - p.z - 90, 'No special yet: the dojo has them'); sfx('nope'); p.noSpecialHint = now + 2500; } }
         else if (pressed('special') && now > p.nextSpecial && now > p.hurtUntil) this.special(p, now);
         if (pressed('tool')) this.useTool(p, now);
         if (pressed('cycleTool')) this.cycle(p, 'tool', kit(p.entry, 'tools'), TOOLS);
@@ -519,6 +519,7 @@ export class Brawl extends Phaser.Scene {
 
   special(p, now) {
     const kind = p.entry.special;
+    if (!kind) return;                                   // nothing bought yet
     p.nextSpecial = now + this.cooldown(p, kind);
     if (kind === 'pounce') this.startTumble(p, 'pounce', now); else this.meow(p, now);
   }
