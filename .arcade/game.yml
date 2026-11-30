@@ -2,7 +2,8 @@
 title: Benji & Luna
 tagline: Two cats take on Animal Control in a co-op beat 'em up.
 players: 1-4
-online: false
+online: mirror       # the arcade mirrors the host's Phaser screen to guests (no game code)
+guest_hide: "#restart, #pause, #touch"   # this game's own on-screen buttons do nothing on a guest
 controls: [gamepad, keyboard]
 color: "#3b2f6b"
 tags: [co-op, brawler]
