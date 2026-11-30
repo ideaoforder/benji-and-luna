@@ -4,6 +4,7 @@ import { speaker } from '../dialog.js';
 import { MODES } from '../team.js';
 import { currentCampaign, campaignInfo } from '../save.js';
 import { consume, held, SOURCES } from '../input.js';
+import { isRemote } from '../net.js';
 import { sfx, settings, setVolume, toggleMute, needsUnlock } from '../sound.js';
 import { ICON } from '../fx.js';
 import { state, resetState, run, TITLE_MENU } from '../state.js';
@@ -378,6 +379,7 @@ export class Hud extends Phaser.Scene {
   // One push of a stick, d-pad or key moves one step; holding it does not repeat.
   readAudioInput() {
     for (const src in SOURCES) {
+      if (isRemote(src)) continue;                       // the pause menu is the host's
       const r = SOURCES[src](); if (!r) continue;
       const was = this.audioStick[src] || { x: 0, y: 0 }, x = r.x || 0, y = r.y || 0;
       if (y && y !== was.y) { this.audioRow = (this.audioRow + 1) % this.audioLines.length; this.drawAudio(); }

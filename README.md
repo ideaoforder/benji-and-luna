@@ -32,6 +32,20 @@ data in `src/config.js`); only movement, hit detection and officer behaviour dif
 `src/brawl/`. In the brawler, up and down walk in depth and jump is its own button: A on a controller, Space for
 keyboard 1, Enter for keyboard 2.
 
+## Online play
+
+Through the family arcade (github.com/ideaoforder/arcade): its lobby opens the game with `?session=…`. Without
+that, nothing here changes. One device **hosts**: it runs the game as always, and other people's controllers
+arrive as extra input sources (`net-…`), so they join with a button press like anyone on the couch. **Guests**
+load the art but run no game: they draw the host's screen and send their input.
+
+- `src/screen.js` describes the picture, not the game: every scene's images, sprites, text, shapes, graphics and
+  containers, sent ~30 times a second as changes only (a full picture when someone joins and every ~5 s), plus
+  camera shakes and fades, textures to load and the recipe for recoloured cats. A guest's Mirror scene redraws
+  it, gliding between snapshots. New game objects of these kinds need no netcode.
+- `src/net.js`: host and guest wiring, sounds (`soundTap` in `src/sound.js`), and the status pill at the bottom.
+  Only the host's own controllers work the title and pause menus. `window.__net.stats` counts what's sent.
+
 ## Controls
 
 The title screen is a little menu: up/down picks a line (**campaign**, **area**, **difficulty**, **mode**, **erase**),

@@ -80,8 +80,12 @@ function load(url) {
 function loadAll() { for (const k in manifest.sfx) manifest.sfx[k].forEach(load); }
 const ready = url => buffers[url] instanceof AudioBuffer ? buffers[url] : null;
 
+// Online play: the host passes every sound on to guests (src/net.js sets fn).
+export const soundTap = { fn: null };
+
 // ---------- effects ----------
 export function sfx(name, o = {}) {
+  if (soundTap.fn) soundTap.fn('sfx', [name, o]);
   const e = SFX[name];
   if (!e) { console.warn('audio: unknown sound', name); return; }
   const a = audio(); if (!a || a.state !== 'running' || settings.muted) return;
@@ -142,6 +146,7 @@ function noiseBuffer(a) {
 
 // Old-style call, kept for the platformer (src/scenes/room.js, src/officer.js).
 export function blip(freq, dur, type = 'square', vol = 0.05) {
+  if (soundTap.fn) soundTap.fn('blip', [freq, dur, type, vol]);
   const a = audio(); if (!a || a.state !== 'running' || settings.muted) return;
   tone(a, { f: freq, d: dur, wave: type, vol }, 1, 0);
 }
@@ -166,13 +171,14 @@ export function sections(track) {
   return Object.keys(m).filter(k => k.length === track.length + 2 && k.startsWith(track + '-') && /[A-Z]$/.test(k)).sort();
 }
 export function music(track, o = {}) {
+  if (soundTap.fn) soundTap.fn('music', [track, o]);
   if (o.ifExists && !sections(track).length) return;   // e.g. no boss tune yet: keep the area's going
   wanted = track; syncWanted = !!o.sync;
   if (!ctx) return;                                    // starts on the first tap or key, see startPending
   startPending();
 }
 export const soundTracks = () => manifest.music;
-export function stopMusic(fade = 1) { wanted = null; if (ctx) fadeOut(fade); }
+export function stopMusic(fade = 1) { if (soundTap.fn) soundTap.fn('stopMusic', [fade]); wanted = null; if (ctx) fadeOut(fade); }
 function fadeOut(fade) {
   if (!playing) return;
   const p = playing; playing = null; p.stopped = true; clearTimeout(p.timer);

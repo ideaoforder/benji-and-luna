@@ -2,6 +2,7 @@ import { W, RES, PALETTES, PALETTE_ORDER, CATS, MOVES, PLAYER_COLORS, SWAP_ORDER
 import { save, addPaws, pawsOf, own, level, persist, CAMPAIGNS, currentCampaign, switchCampaign, eraseCampaign } from '../save.js';
 import { Shop } from './shop.js';
 import { SOURCES, consume, held } from '../input.js';
+import { isRemote } from '../net.js';
 import { sfx, music, stopMusic, sections } from '../sound.js';
 import { state, resetState, run, setDifficulty, setMode, kit, TITLE_MENU } from '../state.js';
 import { storyOnce, bark, speaker } from '../dialog.js';
@@ -947,10 +948,11 @@ export class Brawl extends Phaser.Scene {
       const r = SOURCES[src]();
       if (!r) continue;
       // The title menu: up and down pick a line, left and right change it; any button joins. Lines: TITLE_MENU.
-      if (!state.party.length && r.y && r.y !== (run.stickY[src] || 0)) {
+      const menu = !state.party.length && !isRemote(src);   // online, only the host's own controllers work the title menu
+      if (menu && r.y && r.y !== (run.stickY[src] || 0)) {
         run.menuRow = (run.menuRow + r.y + TITLE_MENU.length) % TITLE_MENU.length; run.eraseArmed = false; sfx('cycle'); this.ui.showTitle(true);
       }
-      if (!state.party.length && r.x && r.x !== (run.stick[src] || 0)) {
+      if (menu && r.x && r.x !== (run.stick[src] || 0)) {
         run.stick[src] = r.x;                              // remembered across the restart, so one push moves one step
         const step = (list, cur) => list[(list.indexOf(cur) + r.x + list.length) % list.length], line = TITLE_MENU[run.menuRow];
         if (line === 'campaign') {                         // another campaign: its paws, purchases and the area it reached

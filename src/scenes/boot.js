@@ -4,6 +4,7 @@ import { ROOMS, STREETS, AREAS, CLIMBS, RIDES, FLIGHTS, setAreas } from '../maps
 import { run } from '../state.js';
 import { MODE, fresh, hourly } from '../config.js';
 import { setDialog } from '../dialog.js';
+import { NET } from '../net.js';
 
 // Loads the manifest and the list of areas first, then the streets, then every sheet the manifest lists, then starts the first room.
 export class Boot extends Phaser.Scene {
@@ -42,6 +43,7 @@ export class Boot extends Phaser.Scene {
       // Pixel art: sample sheets without smoothing so edges stay hard when scaled.
       for (const key of [...Object.keys(this.cache.json.get('manifest')), 'slash'])
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      if (NET.role === 'guest') { this.scene.start('mirror'); return; }     // online guest: draw the host's game
       this.scene.launch('hud');
       if (MODE === 'brawler') this.scene.start('brawl', { room: AREAS[run.area].streets[0] }); else this.scene.start('room', { room: ROOMS[0] });
     });

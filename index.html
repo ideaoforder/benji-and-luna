@@ -32,6 +32,12 @@
   #restart, #pause { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); width: 34px; height: 34px;
     border-radius: 50%; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.45); color: #fff;
     font: 700 20px system-ui, sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  /* Online play (src/net.js): who you're playing with, and a way out. Guests have nothing to pause or restart. */
+  #net { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); white-space: nowrap; display: flex; gap: 8px; align-items: center; padding: 4px 6px 4px 12px;
+    border-radius: 18px; background: rgba(28,22,48,.75); color: #fff; font: 600 13px system-ui, sans-serif; z-index: 5; }
+  #net button { font: inherit; border: 0; border-radius: 14px; padding: 5px 12px; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; }
+  #net.over { background: #8a2d3b; }
+  .net-guest #restart, .net-guest #pause { display: none !important; }
 </style>
 </head>
 <body>

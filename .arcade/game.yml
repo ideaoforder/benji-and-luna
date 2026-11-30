@@ -2,7 +2,7 @@
 title: Benji & Luna
 tagline: Two cats take on Animal Control in a co-op beat 'em up.
 players: 1-4
-online: false
+online: true
 controls: [gamepad, keyboard]
 color: "#3b2f6b"
 tags: [co-op, brawler]
