@@ -7,8 +7,8 @@
     art/audio/music/<track>.wav          a loop (tracks: TRACKS in src/sounds.js, e.g. streets.wav, boss.wav)
     art/audio/music/<area>-boss.wav      that area's boss tune (else boss.wav); same length as the area's loop and it
                                          takes over at the same point in the bar, so it can be a heavier mix of it
-    art/audio/music/<track>-A.wav, -B... sections of one track: A first, each played twice (SECTION_LOOPS in src/sound.js),
-                                         then another at random, with no gap between
+    art/audio/music/<track>-A.wav, -B... sections of one track: A first, each played once (SECTION_LOOPS in src/sound.js),
+                                         then a different one at random, with no gap between
 
 Any format ffmpeg reads works (wav, aif, flac, mp3, m4a, ogg). WAV is best: the loop length is measured from it.
 Music loops must be cut to an exact number of bars with no tail hanging over the end; the game loops the whole file.

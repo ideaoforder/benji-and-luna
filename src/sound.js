@@ -159,7 +159,7 @@ let wanted = null, playing = null;          // track names; `playing` also holds
 // over at the same point instead of starting from the top.
 let syncWanted = false;
 const PAD = 1105;                            // samples LAME puts in front
-export const SECTION_LOOPS = 2;
+export const SECTION_LOOPS = 1;
 export function sections(track) {
   const m = manifest.music;
   if (m[track]) return [track];

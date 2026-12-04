@@ -712,7 +712,7 @@ export class Brawl extends Phaser.Scene {
     if (o.t.boss) this.time.delayedCall(900, () => this.tell('boss ' + o.t.name.replace(/^The /, '').toLowerCase()));
     if (o.t.boss) {                                        // the area's own boss mix if there is one, else the shared boss tune
       const own = AREAS[areaOf(this.roomKey)].key + '-boss';
-      if (sections(own).length) music(own, { sync: true }); else music('boss', { ifExists: true });
+      if (sections(own).length) music(own, { sync: true }); else music('boss', { ifExists: true, sync: true });
     }
     const D = DIFFICULTY[run.difficulty] || DIFFICULTY.normal;
     if (o.t.boss) { o.hpMul = D.hp * (1 + o.t.boss.perPlayer * (this.players.length - 1)); o.hp = o.maxHp = Math.round(o.hp * o.hpMul); }

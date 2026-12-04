@@ -1,21 +1,61 @@
 {
  "sfx": {},
  "music": {
+  "boss-A": {
+   "file": "music/boss-A.mp3",
+   "length": 44.6512
+  },
+  "boss-B": {
+   "file": "music/boss-B.mp3",
+   "length": 44.6512
+  },
   "lab-A": {
    "file": "music/lab-A.mp3",
-   "length": 109.2654
+   "length": 44.6512
   },
   "lab-B": {
    "file": "music/lab-B.mp3",
-   "length": 109.2654
+   "length": 44.6512
   },
-  "streets-boss": {
-   "file": "music/streets-boss.mp3",
-   "length": 89.3023
+  "lab-C": {
+   "file": "music/lab-C.mp3",
+   "length": 44.6512
   },
-  "streets": {
-   "file": "music/streets.mp3",
-   "length": 89.3023
+  "lab-D": {
+   "file": "music/lab-D.mp3",
+   "length": 44.6512
+  },
+  "lab-E": {
+   "file": "music/lab-E.mp3",
+   "length": 44.6512
+  },
+  "streets-A": {
+   "file": "music/streets-A.mp3",
+   "length": 44.6512
+  },
+  "streets-B": {
+   "file": "music/streets-B.mp3",
+   "length": 44.6512
+  },
+  "streets-C": {
+   "file": "music/streets-C.mp3",
+   "length": 44.6512
+  },
+  "streets-D": {
+   "file": "music/streets-D.mp3",
+   "length": 44.6512
+  },
+  "streets-E": {
+   "file": "music/streets-E.mp3",
+   "length": 44.6512
+  },
+  "streets-F": {
+   "file": "music/streets-F.mp3",
+   "length": 44.6512
+  },
+  "streets-G": {
+   "file": "music/streets-G.mp3",
+   "length": 44.6512
   }
  }
 }
