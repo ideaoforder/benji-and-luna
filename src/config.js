@@ -357,10 +357,25 @@ Object.assign(OFFICERS, {
   clerk:    { ...OFFICERS.preppy, name: 'Records Clerk', hp: 5, speed: 105, sheet: undefined, tint: 0 },     // throws files
   orb:      { ...OFFICERS.sweeper, name: 'Security Orb', hp: 3, speed: 135, lunge: 640, sheet: undefined, tint: 0 },   // Tower critter, rolls
   // Final boss: the head of Animal Control at the controls of a grabber-arm rig, at the bottom of the Tower.
-  commissioner: { ...boss('The Commissioner', 0, 72, {
+  commissioner: { ...boss('The Commissioner', 0, 36, {
     gap: 850, pattern: ['sweep', 'nets', 'stomp', 'whistle', 'sweep', 'nets', 'stomp'], nets: { ...OFFICERS.chief.boss.nets, count: 5, gap: 240 },
     whistle: { ...OFFICERS.chief.boss.whistle, calls: ['mechanic', 'clerk', 'orb'], max: 3 } }) }
 });
+// The final boss has three forms (art/levels/commissioner-forms-delivery.md). Emptying one form's bar does not beat
+// him: he rebuilds the rig into the next form with a fresh bar. Each later form lists only what changes.
+//   sheet   its sprite sheet (officer-<sheet>)     hp     its bar (scaled for difficulty and cats, like the first)
+//   shield  true: hits from the front clank off while he is walking; get behind him, or hit him mid-attack
+//   boss    changes to his moves.  stomp.hops: leaps that many times in a row before he rests
+OFFICERS.commissioner.boss.stages = [
+  { sheet: 'commissioner-armoured', title: 'The Commissioner  II', hp: 40, speed: 60, body: [110, 205], shield: true,
+    boss: { gap: 1000, pattern: ['nets', 'stomp', 'sweep', 'whistle', 'nets', 'stomp', 'sweep'],
+            nets: { count: 6, gap: 220, high: 120 }, stomp: { vx: 300, wave: 380 },
+            sweep: { windup: 700, box: { near: 80, w: 112, h: 90 } } } },
+  { sheet: 'commissioner-overdrive', title: 'The Commissioner  III', hp: 44, speed: 115, shield: false, body: [110, 245],
+    boss: { gap: 600, rage: 0.65, pattern: ['sweep', 'stomp', 'sweep', 'nets', 'stomp', 'whistle'],
+            sweep: { windup: 520, lunge: 680, box: { near: 90, w: 120, h: 100 } }, stomp: { windup: 420, vx: 420, hops: 2 },
+            nets: { count: 6, gap: 200 }, whistle: { calls: ['mechanic', 'orb', 'orb'] } } }
+];
 
 // Pick-ups. Officers sometimes drop the first three; the rest are placed in maps and taken once per run.
 export const POWERUPS = {

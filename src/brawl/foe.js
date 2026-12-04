@@ -20,6 +20,7 @@ export class Foe {
     this.hp = this.maxHp = this.t.hp; this.state = 'walk'; this.until = 0; this.t0 = 0; this.face = -1;
     this.flashUntil = 0; this.nextThrow = 0; this.airborne = false;
     this.moveIdx = 0; this.move = null; this.nextMoveAt = 0; this.dazeImmuneUntil = 0; this.readySince = 0;      // boss only
+    this.form = 0; this.hpMul = 1;       // which of a boss's forms he is in (boss.stages); the scene sets hpMul for difficulty
     this.side = n % 2 ? -1 : 1; this.slot = SLOTS[n % SLOTS.length];       // which side of the cat to come at, and where in depth
     this.target = null; this.thinkAt = 0; this.nextTurn = 0; this.waitY = 0; this.nextDodge = 0; this.rolled = new Map();
     this.half = this.t.body[0] * this.t.scale / 2; this.height = this.t.body[1] * this.t.scale;
@@ -28,6 +29,28 @@ export class Foe {
     this.untint();
     this.bang = scene.add.text(0, 0, '!', { fontFamily: 'system-ui, sans-serif', fontSize: '30px', fontStyle: 'bold', resolution: RES,
       color: '#ffe066', stroke: '#1c1630', strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(900).setVisible(false);
+  }
+
+  // Bosses with more forms (t.boss.stages): what the next one is, with what changes laid over the current form.
+  get nextForm() { const st = this.t.boss && this.t.boss.stages; return st && st[this.form]; }
+  becomeForm(f) {
+    const t = this.t, boss = { ...t.boss };
+    for (const [k, v] of Object.entries(f.boss || {})) boss[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...t.boss[k], ...v } : v;
+    this.t = { ...t, ...f, boss: { ...boss, stages: t.boss.stages } };
+    this.form++; this.key = 'officer-' + f.sheet;
+    this.half = this.t.body[0] * this.t.scale / 2; this.height = this.t.body[1] * this.t.scale;
+    this.shadow.setSize(this.half * 2 + 16, 14);
+    this.sprite.setTexture(this.key, frame(this.key, 'idle'));
+    this.hp = this.maxHp = Math.max(1, Math.round(f.hp * this.hpMul));
+    this.moveIdx = 0; this.move = null;
+  }
+
+  // Out of one form's bar: he stops, flashes and rebuilds himself as the next form. Nothing hurts him meanwhile.
+  transform(now) {
+    this.state = 'transform'; this.t0 = now; this.until = now + 2200; this.swapped = false;
+    this.kvx = 0; this.airborne = false; this.calling = false; this.sprite.angle = 0;
+    this.bang.setText('!!!').setVisible(true); this.pose('hurt');
+    this.scene.onForm(this, 'start');
   }
 
   untint() { if (this.t.tint) this.sprite.setTint(this.t.tint); else this.sprite.clearTint(); }      // some bosses are a recoloured stand-in
@@ -93,7 +116,7 @@ export class Foe {
 
   // hit = { dmg, knock, up, stun, interrupts, heavy, dazed }; p is the attacker (needs x and face).
   hurt(p, now, hit) {
-    if (this.dead) return;
+    if (this.dead || this.state === 'transform') return;
     const t = this.t, scene = this.scene;
     const guardUp = t.guard && !hit.dazed && (this.state === 'walk' || this.state === 'windup');
     if (guardUp && (p.x - this.x) * this.face > 0) {               // briefcase in the way
@@ -101,11 +124,17 @@ export class Foe {
       if (p.kvx !== undefined) { p.kvx = -p.face * 240; p.hurtUntil = now + 160; }
       return;
     }
+    if (t.shield && !hit.dazed && this.state === 'walk' && (p.x - this.x) * this.face > 0) {      // armour plate in front
+      sfx('foeBlock'); scene.popText(this.x, this.y - this.height, 'CLANK');
+      if (p.kvx !== undefined) { p.kvx = -p.face * 260; p.hurtUntil = now + 160; }
+      return;
+    }
     const down = this.state === 'down';                            // on the floor: ordinary hits do half, a ground pounce does it all
     if (down && !hit.ground) hit = { ...hit, dmg: Math.ceil(hit.dmg / 2) };
     this.hp -= hit.dmg; this.sprite.setTint(hit.dazed ? 0xa8c4ff : 0xffb0b0); this.flashUntil = now + 120;
     if (hit.dmg) { scene.countHit(now); sfx(hit.heavy ? 'foeHitHeavy' : 'foeHit'); }
     if (hit.dmg && hit.heavy) scene.cameras.main.shake(70, 0.005);
+    if (this.hp <= 0 && this.nextForm) { this.hp = 0; this.transform(now); return; }
     if (this.hp <= 0) {
       this.state = 'dead'; state.beaten++; this.bang.setVisible(false); this.pose('hurt'); this.shadow.destroy(); this.sprite.angle = 0;
       scene.tweens.add({ targets: this.sprite, x: this.x + p.face * 160, y: this.y - 90, angle: p.face * 200, alpha: 0, duration: 800,
@@ -132,7 +161,7 @@ export class Foe {
   }
 
   freeze(now, ms) {
-    if (this.dead) return;
+    if (this.dead || this.state === 'transform') return;
     this.sprite.angle = 0; this.floored = false;
     if (this.t.boss) {                                             // sticks to him for less time, and not twice in a row
       if (now < this.dazeImmuneUntil || this.airborne) return;
@@ -144,7 +173,7 @@ export class Foe {
 
   // Feather toy: floats up out of reach of the ground, bobbing and helpless, then flops down flat. Bosses are only dazed.
   float(now, ms, height) {
-    if (this.dead) return;
+    if (this.dead || this.state === 'transform') return;
     if (this.t.boss) { this.hurt({ x: this.x - this.face, face: this.face }, now, { dmg: 0, knock: 0, up: 0, stun: 0, dazed: true }); return; }
     this.state = 'float'; this.t0 = now; this.until = now + ms; this.floatH = height; this.floatFrom = this.z;
     this.kvx = 0; this.vz = 0; this.airborne = false; this.floored = false; this.calling = false;
@@ -183,6 +212,7 @@ export class Foe {
       const air = 2 * -m.vy / BRAWL.gravity, to = this.aim || { x: this.x, y: this.y };
       this.lvx = Phaser.Math.Clamp((to.x - this.x) / air, -m.vx, m.vx); this.lvy = (to.y - this.y) / air;
       this.vz = -m.vy; this.z = 1; this.airborne = true; sfx('bossLeap');
+      this.hopsLeft = this.hopsLeft > 0 ? this.hopsLeft - 1 : (m.hops || 1) - 1;
     } else {                                                       // whistle: backup walks in
       const here = scene.foes.filter(o => !o.dead && !o.t.boss).length;
       scene.summon(m.calls.slice(0, Math.max(0, m.max - here)));
@@ -211,7 +241,18 @@ export class Foe {
       this.until = now + t.windup * D.windup * (1 + (Math.random() - 0.5) * D.jitter);     // not a metronome
     };
 
-    if (this.state === 'frozen') {
+    if (this.state === 'transform') {
+      const k = (now - this.t0) / (this.until - this.t0);
+      this.sprite.setTint(Math.floor(now / 90) % 2 ? 0xffffff : 0xffb84a);
+      if (!this.swapped && k > 0.55) {                         // the new form appears in a flash
+        this.swapped = true; this.becomeForm(this.nextForm); this.pose('call');
+        scene.cameras.main.flash(260, 255, 240, 200); scene.cameras.main.shake(400, 0.012); scene.onForm(this, 'swap');
+      } else if (!this.swapped) this.pose('hurt');
+      if (now > this.until) {
+        this.state = 'walk'; this.untint(); this.bang.setVisible(false); this.nextMoveAt = now + 700; scene.onForm(this, 'done');
+      }
+
+    } else if (this.state === 'frozen') {
       if (!this.flashUntil) this.sprite.setTint(0x9fd8ff);
       if (now > this.until) { this.state = 'walk'; this.untint(); }
 
@@ -256,6 +297,10 @@ export class Foe {
           this.airborne = false; this.state = 'recover'; this.until = now + t.recover * (t.boss ? 1 : D.recover); scene.cameras.main.shake(90, 0.005);
           if (this.move && this.move.wave) { scene.shockwave(this.x, this.y, this.move.wave); scene.cameras.main.shake(260, 0.012); sfx('bossLand'); }
           for (const p of scene.players) if (Math.abs(p.x - this.x) < this.half + 30 && Math.abs(p.y - this.y) < 30 && p.z < 30) scene.hurtPlayer(p, Math.sign(p.x - this.x) || 1, now);
+          if (this.hopsLeft > 0 && t.attack === 'boss') {             // another leap straight away, at whoever is nearest now
+            const p = scene.nearest(this.x, this.y); if (p) this.aim = { x: p.x, y: p.y };
+            this.state = 'windup'; this.t0 = now; this.until = now + 260; this.bang.setText('!!').setVisible(true);
+          }
         }
       } else if (t.attack === 'boss') {
         const m = this.move;

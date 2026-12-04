@@ -715,7 +715,7 @@ export class Brawl extends Phaser.Scene {
       if (sections(own).length) music(own, { sync: true }); else music('boss', { ifExists: true });
     }
     const D = DIFFICULTY[run.difficulty] || DIFFICULTY.normal;
-    if (o.t.boss) o.hp = o.maxHp = Math.round(o.hp * D.hp * (1 + o.t.boss.perPlayer * (this.players.length - 1)));
+    if (o.t.boss) { o.hpMul = D.hp * (1 + o.t.boss.perPlayer * (this.players.length - 1)); o.hp = o.maxHp = Math.round(o.hp * o.hpMul); }
     else o.hp = o.maxHp = Math.max(1, Math.round(o.hp * this.map.tough * D.hp));
     if (this.challenge) this.challenge.dropIn(o);                  // a lift: they come down from above
     return o;
@@ -811,6 +811,18 @@ export class Brawl extends Phaser.Scene {
 
   // Golden paws spill out around (x, y).
   spillPaws(n, x, y) { for (let i = 0; i < n; i++) this.spawnPickup('paw', x + (Math.random() - 0.5) * Math.min(200, 30 + n * 12), Phaser.Math.Clamp(y + (Math.random() - 0.5) * 60, B.floorTop + 10, B.floorBottom - 6), true); }
+
+  // A boss with more forms has emptied one bar (Foe.transform). 'start': he stops and flashes; 'swap': the new form is
+  // out; 'done': he moves again. The story section "boss <name> <form>" plays once the new form is out, and the area's
+  // "<area>-boss<form>" track takes over if there is one (e.g. tower-boss2-A.wav), else the boss tune keeps going.
+  onForm(o, phase) {
+    const n = o.form + 1, who = o.t.name.replace(/^The /, '');
+    if (phase === 'start') { sfx('bossBeaten'); this.ui.showBanner(o.t.name + ' is not done yet!', 1600); return; }
+    if (phase !== 'swap') return;
+    const own = AREAS[areaOf(this.roomKey)].key + '-boss' + n;
+    if (sections(own).length) music(own, { sync: true });
+    this.time.delayedCall(500, () => { if (!o.dead) this.tell('boss ' + who.toLowerCase() + ' ' + n); });
+  }
 
   onDefeat(o) {
     this.spillPaws(o.t.boss ? PAWS.boss : o.t.critter ? PAWS.critter : PAWS.officer, o.x, o.y);
@@ -996,7 +1008,7 @@ export class Brawl extends Phaser.Scene {
     if (now > this.hitUntil) this.hitCount = 0;
     this.ui.setCombo(this.hitCount);
     const boss = this.foes.find(o => o.t.boss && !o.dead);
-    this.ui.setBoss(boss ? { name: boss.t.name, hp: boss.hp / boss.maxHp, raging: boss.raging } : null);
+    this.ui.setBoss(boss ? { name: boss.t.title || boss.t.name, hp: boss.hp / boss.maxHp, raging: boss.raging } : null);
     this.ui.setPaws(null);                                     // each player's paws are in their own row now
     this.ui.setPlayers(state.party.map(e => {                   // one row per party slot, so colours match P-numbers
       const p = this.players.find(q => q.entry === e);

@@ -91,6 +91,15 @@ Cat: Never!
 Commissioner: I am the head of all of Animal Control. This ends now.
 Benji: You're right. It does.
 
+# The Commissioner has three forms. These play when the second and third come out.
+[boss commissioner 2]
+Commissioner: Did you think that was all? Armour up!
+Luna: He's got a shell now. Get round the back of him!
+
+[boss commissioner 3]
+Commissioner: OVERDRIVE! No more Mister Nice Commissioner!
+Cat: His legs are huge! Watch out for the jumps!
+
 
 # ---------------------------------------------------------------- the bosses: when they are beaten
 

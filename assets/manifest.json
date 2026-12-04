@@ -415,6 +415,50 @@
       "call"
     ]
   },
+  "officer-commissioner-armoured": {
+    "cols": 4,
+    "counts": {
+      "call": 2,
+      "hurt": 1,
+      "idle": 4,
+      "swing": 2,
+      "walk": 4,
+      "windup": 2
+    },
+    "file": "officer-commissioner-armoured.png",
+    "frameHeight": 264,
+    "frameWidth": 492,
+    "rows": [
+      "idle",
+      "walk",
+      "windup",
+      "swing",
+      "hurt",
+      "call"
+    ]
+  },
+  "officer-commissioner-overdrive": {
+    "cols": 4,
+    "counts": {
+      "call": 2,
+      "hurt": 1,
+      "idle": 4,
+      "swing": 2,
+      "walk": 4,
+      "windup": 2
+    },
+    "file": "officer-commissioner-overdrive.png",
+    "frameHeight": 324,
+    "frameWidth": 580,
+    "rows": [
+      "idle",
+      "walk",
+      "windup",
+      "swing",
+      "hurt",
+      "call"
+    ]
+  },
   "officer-containment": {
     "cols": 4,
     "counts": {

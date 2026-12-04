@@ -78,6 +78,9 @@ for spec in airship-propbot tower-orb; do
   python3 tools/cut_raw.py art/raw/critter-$spec.png officer-${spec#*-} --height 60 --rows idle:2,walk:2,windup:2,swing:2,hurt:1
 done
 python3 tools/cut_raw.py art/raw/boss-commissioner.png officer-commissioner --height 220 --anchor feet --rows idle:4,walk:4,windup:2,swing:2,hurt:1,call:2
+for spec in armoured:240 overdrive:280; do     # his second and third forms (art/levels/commissioner-forms-delivery.md)
+  python3 tools/cut_raw.py art/raw/boss-commissioner-${spec%%:*}.png officer-commissioner-${spec%%:*} --height ${spec##*:} --anchor feet --rows idle:4,walk:4,windup:2,swing:2,hurt:1,call:2
+done
 # The Cloud Chase's flying enemies (src/fly/scene.js)
 python3 tools/cut_raw.py art/raw/fly-drone.png fly-drone --height 50 --rows fly:2,tell:2,hurt:1
 python3 tools/cut_raw.py art/raw/fly-balloon.png fly-balloon --height 80 --rows float:2,tell:2,hurt:1
